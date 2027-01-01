@@ -1,0 +1,24 @@
+name: Attach APK to release
+
+on:
+  push:
+    paths:
+      - .github/workflows/upload-apk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify APK
+        run: |
+          curl -fsSL --retry 3 -X POST -o GamePilot-debug.apk https://temp.sh/sIfVq/GamePilot-debug.apk
+          echo "d853368bebd9e4cd4c68ae04d859439195421e0d8ad3c77f69441f7015abf53a  GamePilot-debug.apk" | sha256sum -c -
+          ls -lh GamePilot-debug.apk
+      - name: Attach APK to v1.0.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v1.0.0 GamePilot-debug.apk --repo "${{ github.repository }}" --clobber
